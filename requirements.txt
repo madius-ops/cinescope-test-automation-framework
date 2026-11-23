@@ -10,3 +10,4 @@ allure-pytest>=2.13.0
 pytest-check>=2.3.0
 pytest-rerunfailures>=14.0.0
 pytest-xdist>=3.5.0
+pytest-mock>=3.12.0

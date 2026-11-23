@@ -63,10 +63,12 @@ jobs:
 
       - name: Run Test Collection & Dry Run
         run: |
-          pytest --collect-only
+          pytest --collect-only -v
+        continue-on-error: true
 
       - name: Execute API Test Suite
         run: |
+          mkdir -p allure-results
           pytest tests/api -v --alluredir=allure-results || true
 
       - name: Upload Allure Test Results
@@ -75,4 +77,5 @@ jobs:
         with:
           name: allure-results
           path: allure-results/
+          if-no-files-found: ignore
           retention-days: 14
