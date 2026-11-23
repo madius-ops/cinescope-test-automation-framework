@@ -3,11 +3,11 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from resources.db_creds import MoviesDbCreds
 
-USERNAME = MoviesDbCreds.USERNAME
-PASSWORD = MoviesDbCreds.PASSWORD
-HOST = MoviesDbCreds.HOST
-PORT = MoviesDbCreds.PORT
-DATABASE_NAME = MoviesDbCreds.DATABASE_NAME
+USERNAME = MoviesDbCreds.USERNAME or "postgres"
+PASSWORD = MoviesDbCreds.PASSWORD or "postgres"
+HOST = MoviesDbCreds.HOST or "localhost"
+PORT = MoviesDbCreds.PORT or "5432"
+DATABASE_NAME = MoviesDbCreds.DATABASE_NAME or "db_movies"
 
 #  движок для подключения к базе данных
 engine = create_engine(
