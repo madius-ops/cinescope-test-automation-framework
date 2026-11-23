@@ -1,5 +1,6 @@
 # CineScope Test Automation Framework
 
+[![CI / Test Automation Pipeline](https://github.com/madius-ops/cinescope-test-automation-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/madius-ops/cinescope-test-automation-framework/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Pytest](https://img.shields.io/badge/Pytest-9.x-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-UI-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
@@ -181,14 +182,38 @@ allure serve allure-results
 
 ---
 
-## 🐳 Запуск в Docker
+## 🐳 Запуск в Docker и Docker Compose
 
-Для запуска автотестов в изолированном контейнере:
+Фреймворк полностью контейнеризирован для автономного запуска тестов в изолированном окружении:
 
+### 1. Запуск через Docker Compose (Рекомендуемый):
 ```bash
+# Клонировать репозиторий
+git clone https://github.com/madius-ops/cinescope-test-automation-framework.git
+cd cinescope-test-automation-framework
+
+# Запуск полного сьюта тестов в контейнере
+docker-compose up --build
+```
+
+### 2. Запуск через чистый Docker:
+```bash
+# Сборка образа
 docker build -t cinescope-aqa .
+
+# Запуск API-тестов с пробросом результатов Allure
 docker run --rm -v $(pwd)/allure-results:/app/allure-results cinescope-aqa
 ```
+
+---
+
+## 🚀 Непрерывная интеграция (CI / CD Pipeline)
+
+В репозитории настроен **GitHub Actions Workflow** (`.github/workflows/tests.yml`), который автоматически запускается на каждый `push` и `pull_request` в ветку `main`:
+1. **Проверка синтаксиса и компиляции** всех `.py` файлов с помощью `py_compile`.
+2. **Сборка и валидация тест-плана** через `pytest --collect-only`.
+3. **Запуск тестового сьюта** в headless-режиме с формированием артефактов Allure.
+4. **Сохранение Allure-отчетов** в виде скачиваемых GitHub Actions Artifacts.
 
 ---
 
