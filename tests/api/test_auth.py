@@ -4,14 +4,14 @@ import allure
 from pytest_check import check
 from clients.api_manager import ApiManager
 from entities.roles import Roles
-from models.base_models import RegisterUserResponse
+from models.base_models import RegisterUserResponse, TestUser
 from utils.data_generator import DataGenerator
 
 
 class TestAuth:
     @allure.title("Тест регистрации пользователя с помощью Mock")
     @allure.severity(allure.severity_level.MINOR)
-    @allure.label("qa_name", "Ivan Petrovich")
+    @allure.label("qa_name", "Roman Igorevich")
     def test_register_user_mock(self, api_manager: ApiManager, test_user: TestUser, mocker):
         with allure.step(" Мокаем метод register_user в auth_api"):
             mock_response = RegisterUserResponse(  # Фиктивный ответ

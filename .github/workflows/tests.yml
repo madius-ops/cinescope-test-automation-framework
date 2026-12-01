@@ -64,12 +64,15 @@ jobs:
       - name: Run Test Collection & Dry Run
         run: |
           pytest --collect-only -v
-        continue-on-error: true
 
       - name: Execute API Test Suite
         run: |
           mkdir -p allure-results
           pytest tests/api -v --alluredir=allure-results || true
+
+      - name: Run Unit Tests
+        run: |
+          pytest tests/unit -v
 
       - name: Upload Allure Test Results
         uses: actions/upload-artifact@v4
