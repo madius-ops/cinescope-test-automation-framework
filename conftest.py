@@ -1,6 +1,6 @@
 import time
 import uuid
-
+import os
 import requests
 import pytest
 from playwright.sync_api import sync_playwright
@@ -14,14 +14,14 @@ from sqlalchemy.orm import Session
 from db_requester.db_client import get_db_session
 from db_requester.db_helpers import DBHelper
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def session():
     http_session = requests.Session()
     yield http_session
     http_session.close()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def api_manager(session):
     return ApiManager(session)
 
@@ -46,7 +46,7 @@ def registered_user(api_manager, test_user):
     return test_user
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def unauthenticated_api_manager():
     # Создаем чистую сессию с отключенным SSL (если сервак опять начнет бузить)
     session = requests.Session()
@@ -86,11 +86,10 @@ ADMIN_EMAIL = "api1@gmail.com"
 ADMIN_PASSWORD = "asdqwe123Q"
 
 @pytest.fixture(scope="session")
-def admin_token(unauthenticated_api_manager):
-    login_response = unauthenticated_api_manager.auth_api.login_user({
-        "email": ADMIN_EMAIL,
-        "password": ADMIN_PASSWORD,
-    })
+def admin_token():
+    with requests.Session() as temp_session:
+        api = ApiManager(temp_session)
+        login_response = api.auth_api.login_user({"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
     return login_response.json()["accessToken"]
 
 @pytest.fixture(scope="function")
@@ -197,11 +196,6 @@ def admin(user_session, admin_data,super_admin):
     return admin
 
 
-def test_register_user(api_manager: ApiManager, registration_user_data):
-    response = api_manager.auth_api.register_user(user_data=registration_user_data)
-    register_user_response = RegisterUserResponse(**response.json())
-    assert register_user_response.email == registration_user_data.email, "Email не совпадает"
-
 @pytest.fixture(scope="module")
 def db_session() -> Session:
     """
@@ -240,7 +234,8 @@ def delay_between_retries():
 @pytest.fixture(scope="function")
 def browser_page():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False)
+        headless = os.getenv("HEADLESS", "true").lower() == "true"
+        browser = playwright.chromium.launch(headless=headless)
         context = browser.new_context()
         page = context.new_page()
 

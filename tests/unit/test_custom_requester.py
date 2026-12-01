@@ -28,3 +28,11 @@ def test_status_error(requester, mocker, actual_status, expected_status):
 
     with pytest.raises(ValueError, match=str(actual_status)):
         requester.send_request("GET", "/movies", expected_status=expected_status)
+
+def test_api_manager_pollutes_headers(api_manager):
+    api_manager.session.headers.update({"Authorization": "Bearer fake_token"})
+
+    assert "Authorization" in api_manager.session.headers
+
+def test_api_manager_is_clean_after_pollution(api_manager):
+    assert "Authorization" not in api_manager.session.headers
