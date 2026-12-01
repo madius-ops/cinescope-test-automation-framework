@@ -8,6 +8,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-DB-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-ORM-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
 ![Allure](https://img.shields.io/badge/Allure-Reporting-FFA000?style=for-the-badge&logo=allure&logoColor=white)
+![Locust](https://img.shields.io/badge/Locust-Load%20Testing-4CAF50?style=for-the-badge&logo=python&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
 Комплексный модульный фреймворк для автоматизированного тестирования полнофункционального мультимедийного веб-сервиса **CineScope** (каталог фильмов, личные кабинеты, пользовательские отзывы, рейтинги и биллинговые сценарии).
@@ -58,10 +59,16 @@
 - **UI Automation (Playwright & Page Object Model):**
   - Использование паттерна **Page Object Model (POM)**: изолированные классы страниц (`LoginPage`, `RegisterPage`, `MoviePage`).
   - Встроенные автоожидания элементов (`auto-waiting`), исключающие костыли с `time.sleep`.
+  - Управление режимом запуска через переменную среды `HEADLESS` (`true` по умолчанию для CI/Docker).
   - Автоматический захват скриншотов на ключевых шагах и при сбоях с аттачем в Allure.
 - **Изоляция и управление тестовыми данными:**
   - Генерация динамических уникальных данных через `Faker` и `UUID` (`DataGenerator`) для предотвращения конфликтов `409 Conflict`.
-  - Иерархия фикстур `pytest` с авто-очисткой ресурсов (`yield`-тирдаун).
+  - Строгая `scope="function"` изоляция HTTP-сессий (`session`, `api_manager`, `unauthenticated_api_manager`), исключающая утечку Bearer-токенов и заголовков между тестами.
+  - Иерархия фикстур `pytest` с авто-очисткой ресурсов (`yield`-тирдаун и контекстный `with requests.Session()`).
+- **Unit-тестирование HTTP-слоя (`pytest-mock`):**
+  - Изолированные оффлайн-тесты (`tests/unit/test_custom_requester.py`), проверяющие сериализацию Pydantic-моделей, параметризованную обработку HTTP-ошибок и отсутствие утечки заголовков без походов в реальную сеть.
+- **Нагрузочное тестирование (`Locust`):**
+  - Весовой нагрузочный профиль (`performance/locustfile.py`) с имитацией пользовательских пауз (`between`), группировкой эндпоинтов (`name="/movies/[id]"`) и проверкой бизнес-ошибок через `catch_response=True`.
 - **Отказоустойчивость и отчетность:**
   - Автоматический перезапуск нестабильных тестов с помощью `pytest-rerunfailures`.
   - Мягкие проверки (`soft assertions`) через `pytest-check`.
@@ -89,19 +96,27 @@ cinescope-test-automation-framework/
 │   ├── base_models.py        # Pydantic V2 схемы и контракты
 │   ├── base_page.py          # Базовый класс страницы Playwright
 │   └── page_object_models.py # Page Objects (LoginPage, MoviePage и др.)
+├── performance/              # Нагрузочное тестирование
+│   └── locustfile.py         # Весовой сценарий нагрузки на Locust
 ├── tests/                    # Наборы автоматизированных тестов
 │   ├── api/                  # Тесты REST API и интеграции с БД
 │   │   ├── test_auth.py
 │   │   ├── tests_movies.py
 │   │   ├── test_movies_db.py # API + PostgreSQL E2E тесты
 │   │   └── tests_users.py
-│   └── ui/                   # E2E UI-тесты на Playwright
-│       ├── test_login_page.py
-│       ├── test_registration_page.py
-│       └── test_movie_review.py
+│   ├── ui/                   # E2E UI-тесты на Playwright
+│   │   ├── test_login_page.py
+│   │   ├── test_registration_page.py
+│   │   └── test_movie_review.py
+│   └── unit/                 # Быстрые изолированные unit-тесты с моками
+│       └── test_custom_requester.py
 ├── utils/                    # Вспомогательные утилиты
 │   └── data_generator.py     # Фабрика тестовых данных (Faker + UUID)
+├── .github/workflows/        # CI/CD пайплайны GitHub Actions
+│   └── tests.yml
 ├── conftest.py               # Корневые фикстуры, скоупы и тирдаун
+├── Dockerfile                # Образ для изолированного запуска в контейнере
+├── docker-compose.yml        # Оркестрация тестового контейнера
 ├── pytest.ini                # Конфигурация запуска, маркеры и логирование
 └── requirements.txt          # Зависимости проекта
 ```
@@ -169,9 +184,23 @@ pytest -v -m ui
 pytest -v -n auto
 ```
 
+### ⚡ Быстрые оффлайн Unit-тесты (без сети и БД):
+```bash
+pytest tests/unit -v
+```
+
 ### 🗄️ Запуск E2E тестов с базой данных (PostgreSQL):
 ```bash
 pytest -v tests/api/test_movies_db.py
+```
+
+### 🔥 Нагрузочное тестирование (Locust):
+```bash
+# С веб-интерфейсом (графики RPS, p50/p95 и Failures на http://localhost:8089)
+locust -f performance/locustfile.py --host https://api.dev-cinescope.coconutqa.ru
+
+# В headless-режиме (например, 50 пользователей за 30 секунд)
+locust -f performance/locustfile.py --host https://api.dev-cinescope.coconutqa.ru --headless -u 50 -r 10 -t 30s
 ```
 
 ### 📊 Запуск с формированием отчета Allure:
@@ -211,9 +240,10 @@ docker run --rm -v $(pwd)/allure-results:/app/allure-results cinescope-aqa
 
 В репозитории настроен **GitHub Actions Workflow** (`.github/workflows/tests.yml`), который автоматически запускается на каждый `push` и `pull_request` в ветку `main`:
 1. **Проверка синтаксиса и компиляции** всех `.py` файлов с помощью `py_compile`.
-2. **Сборка и валидация тест-плана** через `pytest --collect-only`.
-3. **Запуск тестового сьюта** в headless-режиме с формированием артефактов Allure.
-4. **Сохранение Allure-отчетов** в виде скачиваемых GitHub Actions Artifacts.
+2. **Строгая сборка и валидация тест-плана** через `pytest --collect-only -v` (валится при ошибках импортов или скоупов фикстур).
+3. **Запуск API-тестов** с формированием отчетов Allure.
+4. **Обязательный прогон изолированных Unit-тестов** (`pytest tests/unit -v`).
+5. **Сохранение Allure-отчетов** в виде скачиваемых GitHub Actions Artifacts.
 
 ---
 
