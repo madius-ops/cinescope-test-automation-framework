@@ -82,8 +82,8 @@ def authenticated_user(api_manager, test_user):
     # Возвращаем словарь с данными пользователя (включая id)
     return test_user
 
-ADMIN_EMAIL = "api1@gmail.com"
-ADMIN_PASSWORD = "asdqwe123Q"
+ADMIN_EMAIL = os.getenv("SUPER_ADMIN_USERNAME", "admin@example.com")
+ADMIN_PASSWORD = os.getenv("SUPER_ADMIN_PASSWORD", "change_me_password")
 
 @pytest.fixture(scope="session")
 def admin_token():

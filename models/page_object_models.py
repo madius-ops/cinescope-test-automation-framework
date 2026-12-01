@@ -5,7 +5,7 @@ from models.base_page import BasePage
 class CinescopRegisterPage(BasePage):
     def __init__(self, page):
         super().__init__(page)
-        self.url = "https://dev-cinescope.coconutqa.ru/register"
+        self.url = f"{self.home_url}register"
 
         # Локаторы элементов
         self.home_button = "a[href='/' and text()='Cinescope']"
@@ -23,12 +23,12 @@ class CinescopRegisterPage(BasePage):
     def go_to_home_page(self):
         """Переход на главную страницу."""
         self.page.click(self.home_button)
-        self.page.wait_for_url("https://dev-cinescope.coconutqa.ru/")  # Ожидание загрузки главной страницы
+        self.page.wait_for_url(self.home_url)  # Ожидание загрузки главной страницы
 
     def go_to_all_movies(self):
         """Переход на страницу 'Все фильмы'."""
         self.page.click(self.all_movies_button)
-        self.page.wait_for_url("https://dev-cinescope.coconutqa.ru/movies")  # Ожидание загрузки страницы
+        self.page.wait_for_url(f"{self.home_url}movies")  # Ожидание загрузки страницы
 
     # Тело страницы
     def open(self):
@@ -66,8 +66,9 @@ class CinescopRegisterPage(BasePage):
 
     def wait_redirect_to_login_page(self):
         """Переход на страницу login."""
-        self.page.wait_for_url("https://dev-cinescope.coconutqa.ru/login")  # Ожидание загрузки страницы login
-        assert self.page.url == "https://dev-cinescope.coconutqa.ru/login", "Редирект на домашнюю старницу не произошел"
+        login_url = f"{self.home_url}login"
+        self.page.wait_for_url(login_url)  # Ожидание загрузки страницы login
+        assert self.page.url == login_url, "Редирект на домашнюю страницу не произошел"
 
     def check_allert(self):
         """Проверка всплывающего сообщения после редиректа"""
@@ -84,7 +85,7 @@ class CinescopRegisterPage(BasePage):
 class CinescopLoginPage(BasePage):
     def __init__(self, page):
         super().__init__(page)
-        self.url = "https://dev-cinescope.coconutqa.ru/login"
+        self.url = f"{self.home_url}login"
 
         # Локаторы элементов
         self.home_button = "a[href='/' and text()='Cinescope']"
@@ -100,12 +101,12 @@ class CinescopLoginPage(BasePage):
     def go_to_home_page(self):
         """Переход на главную страницу"""
         self.page.click(self.home_button)
-        self.page.wait_for_url("https://dev-cinescope.coconutqa.ru/")  # Ожидание загрузки главной страницы
+        self.page.wait_for_url(self.home_url)  # Ожидание загрузки главной страницы
 
     def go_to_all_movies(self):
         """Переход на страницу 'Все фильмы'"""
         self.page.click(self.all_movies_button)
-        self.page.wait_for_url("https://dev-cinescope.coconutqa.ru/movies")  # Ожидание загрузки страницы
+        self.page.wait_for_url(f"{self.home_url}movies")  # Ожидание загрузки страницы
 
     # Обработчики локаторов на теле страницы
     def open(self):
@@ -131,18 +132,16 @@ class CinescopLoginPage(BasePage):
         self.enter_password(password)
         self.click_login_button()
 
-    # ВОТ ЭТОТ МЕТОД НУЖНО ДОБАВИТЬ:
     def assert_was_redirect_to_home_page(self):
         self.wait_redirect_for_url(self.home_url)
 
-    # И ВОТ ЭТОТ ДЛЯ АЛЕРТА:
     def assert_allert_was_pop_up(self):
         self.check_pop_up_element_with_text("Вы вошли в аккаунт")
 
     def wait_redirect_to_home_page(self):
         """Ожидание перехода на домашнюю страницу"""
-        self.page.wait_for_url("https://dev-cinescope.coconutqa.ru/")  # Ожидание загрузки домашней страницы
-        assert self.page.url == "https://dev-cinescope.coconutqa.ru/", "Редирект на домашнюю старницу не произошел"
+        self.page.wait_for_url(self.home_url)  # Ожидание загрузки домашней страницы
+        assert self.page.url == self.home_url, "Редирект на домашнюю страницу не произошел"
 
     def check_allert(self):
         """Проверка всплывающего сообщения после редиректа"""

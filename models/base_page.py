@@ -1,6 +1,7 @@
 from typing import Literal, Optional
 import allure
 from playwright.sync_api import Page
+from config.base_urls import UI_BASE_URL
 
 
 class PageAction:
@@ -60,7 +61,7 @@ class PageAction:
 class BasePage(PageAction):
     def __init__(self, page: Page):
         super().__init__(page)
-        self.home_url = "https://dev-cinescope.coconutqa.ru/"
+        self.home_url = f"{UI_BASE_URL.rstrip('/')}/"
 
         self.home_button = "a[href='/' and text()='Cinescope']"
         self.all_movies_button = "a[href='/movies' and text()='Все фильмы']"

@@ -1,8 +1,10 @@
+import os
 import time
 import datetime
 import allure
 from pytest_check import check
 from clients.api_manager import ApiManager
+from config.base_urls import MOVIES_BASE_URL
 from entities.roles import Roles
 from models.base_models import RegisterUserResponse, TestUser
 from utils.data_generator import DataGenerator
@@ -57,7 +59,10 @@ class TestAuth:
 
     def test_get_user(self, api_manager):
         # 1. Логинимся
-        login_data = {"email": "romych_test_student3@example.com", "password": "Test1234@"}
+        login_data = {
+            "email": os.getenv("TEST_USER_EMAIL", "qa_test_user@example.com"),
+            "password": os.getenv("TEST_USER_PASSWORD", "Test1234@"),
+        }
         login_resp = api_manager.auth_api.login_user(
             login_data=login_data,
             expected_status=200
@@ -75,11 +80,9 @@ class TestAuth:
         print(f"\nДанные юзера: {response.json()}")
 
     def test_get_movies_by_genre(self, session):
-        # ТУТ МАГИЯ: просим фикстуру session (в которой ОТКЛЮЧЕН SSL)
         from custom_requester.custom_requester import CustomRequester
 
-        # И создаем реквестер для фильмов прямо внутри теста
-        movies_requester = CustomRequester(session=session, base_url="https://api.dev-cinescope.coconutqa.ru")
+        movies_requester = CustomRequester(session=session, base_url=MOVIES_BASE_URL)
 
         response = movies_requester.send_request(
             "GET",
@@ -98,7 +101,10 @@ class TestAuth:
 
     def test_logout(self, api_manager):
         # 1. Сначала нужно залогиниться, чтобы получить токен
-        login_data = {"email": "romych_test_student3@example.com", "password": "Test1234@"}
+        login_data = {
+            "email": os.getenv("TEST_USER_EMAIL", "qa_test_user@example.com"),
+            "password": os.getenv("TEST_USER_PASSWORD", "Test1234@"),
+        }
         login_resp = api_manager.auth_api.login_user(
             login_data=login_data,
             expected_status=200
@@ -113,8 +119,6 @@ class TestAuth:
         assert response.status_code == 200
 
     def test_private_method_access(self, api_manager):
-        # Вызываем типа "приватный" метод напрямую из теста
-        # (Убедись, что в AuthApi он у тебя сейчас называется с подчеркиванием)
         api_manager.auth_api._update_session_headers({"foo": "bar"})
 
         # Проверяем, что заголовок реально пролез в сессию

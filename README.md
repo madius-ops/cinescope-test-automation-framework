@@ -152,7 +152,10 @@ playwright install chromium
 ### 4. Настройка переменных окружения
 Создайте файл `.env` в корне проекта (по шаблону `.env.example`):
 ```env
-BASE_URL=https://dev-cinescope.coconutqa.ru
+BASE_URL=https://cinescope.example.com
+AUTH_BASE_URL=https://auth.cinescope.example.com
+MOVIES_BASE_URL=https://api.cinescope.example.com
+UI_BASE_URL=https://cinescope.example.com
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=movies_db
@@ -197,10 +200,10 @@ pytest -v tests/api/test_movies_db.py
 ### 🔥 Нагрузочное тестирование (Locust):
 ```bash
 # С веб-интерфейсом (графики RPS, p50/p95 и Failures на http://localhost:8089)
-locust -f performance/locustfile.py --host https://api.dev-cinescope.coconutqa.ru
+locust -f performance/locustfile.py --host https://api.cinescope.example.com
 
 # В headless-режиме (например, 50 пользователей за 30 секунд)
-locust -f performance/locustfile.py --host https://api.dev-cinescope.coconutqa.ru --headless -u 50 -r 10 -t 30s
+locust -f performance/locustfile.py --host https://api.cinescope.example.com --headless -u 50 -r 10 -t 30s
 ```
 
 ### 📊 Запуск с формированием отчета Allure:

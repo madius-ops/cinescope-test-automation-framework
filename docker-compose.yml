@@ -7,13 +7,13 @@ services:
       dockerfile: Dockerfile
     container_name: cinescope-aqa-runner
     environment:
-      - SUPER_ADMIN_USERNAME=${SUPER_ADMIN_USERNAME:-api1@gmail.com}
-      - SUPER_ADMIN_PASSWORD=${SUPER_ADMIN_PASSWORD:-asdqwe123Q}
-      - DB_MOVIES_HOST=${DB_MOVIES_HOST:-80.90.191.123}
-      - DB_MOVIES_PORT=${DB_MOVIES_PORT:-31200}
+      - SUPER_ADMIN_USERNAME=${SUPER_ADMIN_USERNAME:-admin@example.com}
+      - SUPER_ADMIN_PASSWORD=${SUPER_ADMIN_PASSWORD:-change_me_password}
+      - DB_MOVIES_HOST=${DB_MOVIES_HOST:-localhost}
+      - DB_MOVIES_PORT=${DB_MOVIES_PORT:-5432}
       - DB_MOVIES_NAME=${DB_MOVIES_NAME:-db_movies}
       - DB_MOVIES_USERNAME=${DB_MOVIES_USERNAME:-postgres}
-      - DB_MOVIES_PASSWORD=${DB_MOVIES_PASSWORD:-AmwFrtnR2}
+      - DB_MOVIES_PASSWORD=${DB_MOVIES_PASSWORD:-postgres}
     volumes:
       - ./allure-results:/app/allure-results
     command: pytest tests/api -v --alluredir=allure-results
